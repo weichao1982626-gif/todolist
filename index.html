@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>待办事项</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #FAF9F7;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding-bottom: 100px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 52px 24px 28px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .header .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  /* ── Section ── */
+  .section { padding: 24px 20px 8px; }
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #999;
+    margin-bottom: 14px;
+  }
+
+  /* ── Todo Item (Pending) ── */
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: #fff;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+  .todo-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateY(-1px);
+  }
+  .todo-item:active { transform: scale(0.99); }
+
+  .checkbox {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 2px solid #d0d0d0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    background: #fff;
+  }
+  .checkbox:hover { border-color: #1a1a1a; }
+
+  .todo-content { flex: 1; min-width: 0; }
+  .todo-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #1a1a1a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .todo-time {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+
+  /* ── Done Item ── */
+  .done-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: #fff;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    border: 1px solid rgba(0,0,0,0.03);
+  }
+  .done-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .done-item .todo-title {
+    color: #bbb;
+    text-decoration: line-through;
+    font-weight: 400;
+  }
+  .done-item .todo-time { color: #d0d0d0; }
+
+  .done-check {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    background: #e8e8e8;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #bbb;
+    font-size: 13px;
+  }
+
+  .delete-btn {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #ccc;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .delete-btn:hover { background: #fee; color: #e55; }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: #ccc;
+    font-size: 14px;
+  }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    font-size: 30px;
+    font-weight: 300;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    transition: all 0.2s ease;
+    z-index: 50;
+  }
+  .fab:hover { transform: translateX(-50%) scale(1.08); }
+  .fab:active { transform: translateX(-50%) scale(0.95); }
+
+  /* ── Overlay & Modal ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fadeIn 0.2s ease;
+    opacity: 0;
+  }
+  .overlay.active { opacity: 1; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-width: 480px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px 24px 36px;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .overlay.active .modal { transform: translateY(0); }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    border-radius: 2px;
+    background: #ddd;
+    margin: 0 auto 24px;
+  }
+
+  .modal-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #aaa;
+    margin-bottom: 6px;
+  }
+  .modal-title-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.3;
+  }
+  .modal-time {
+    font-size: 14px;
+    color: #999;
+    margin-top: 4px;
+    margin-bottom: 20px;
+  }
+  .modal-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #555;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .modal-divider {
+    height: 1px;
+    background: #f0f0f0;
+    margin: 20px 0;
+  }
+  .done-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #f0f0f0;
+    color: #aaa;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  /* ── Form ── */
+  .input-group { margin-bottom: 20px; }
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+    margin-bottom: 8px;
+  }
+  .input-group input,
+  .input-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    color: #1a1a1a;
+    background: #fafafa;
+    transition: all 0.15s ease;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .input-group input:focus,
+  .input-group textarea:focus {
+    border-color: #1a1a1a;
+    background: #fff;
+  }
+  .input-group textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { background: #333; }
+  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* ── Utilities ── */
+  .hidden { display: none !important; }
+
+  /* Safe area for iOS */
+  @supports (padding-bottom: env(safe-area-inset-bottom)) {
+    body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+    .fab { bottom: calc(28px + env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>待办事项</h1>
+  <div class="subtitle" id="headerSubtitle"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">待完成</div>
+  <div id="pendingList"></div>
+</div>
+
+<div class="section" id="completedSection">
+  <div class="section-title">已完成</div>
+  <div id="completedList"></div>
+</div>
+
+<button class="fab" onclick="openAddModal()">+</button>
+
+<!-- Detail Modal -->
+<div class="overlay" id="detailOverlay" onclick="closeDetail()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-label">详情</div>
+    <div class="modal-title-text" id="detailTitle"></div>
+    <div class="modal-time" id="detailTime"></div>
+    <div id="detailBadge"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-desc" id="detailDesc"></div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="overlay" id="addOverlay" onclick="closeAdd()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-label">新建待办</div>
+    <div style="height:16px"></div>
+    <div class="input-group">
+      <label>日期</label>
+      <input type="date" id="inputDate">
+    </div>
+    <div class="input-group">
+      <label>标题</label>
+      <input type="text" id="inputTitle" placeholder="输入待办标题…" oninput="updateSubmitBtn()">
+    </div>
+    <div class="input-group">
+      <label>详细描述</label>
+      <textarea id="inputDesc" placeholder="添加更多细节…"></textarea>
+    </div>
+    <button class="submit-btn" id="submitBtn" disabled onclick="addTodo()">添加待办</button>
+  </div>
+</div>
+
+<script>
+  // ── Storage ──
+  const STORAGE_KEY = 'todo_app_data';
+
+  function loadTodos() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveTodos() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  }
+
+  let todos = loadTodos();
+  let nextId = todos.length > 0 ? Math.max(...todos.map(t => t.id)) + 1 : 1;
+
+  // ── Format Date ──
+  function formatDate(d) {
+    const date = new Date(d + 'T00:00:00');
+    const m = date.getMonth() + 1;
+    const day = date.getDate();
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    return m + '月' + day + '日 周' + weekdays[date.getDay()];
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // ── Render ──
+  function render() {
+    const pending = todos.filter(t => !t.done);
+    const completed = todos.filter(t => t.done);
+
+    document.getElementById('headerSubtitle').textContent =
+      pending.length + ' 项待完成 · ' + completed.length + ' 项已完成';
+
+    // Pending
+    const pendingEl = document.getElementById('pendingList');
+    if (pending.length === 0) {
+      pendingEl.innerHTML = '<div class="empty-state">暂无待办事项 ✨</div>';
+    } else {
+      pendingEl.innerHTML = pending.map(t => `
+        <div class="todo-item" onclick="openDetail(${t.id})">
+          <div class="checkbox" onclick="event.stopPropagation(); toggleDone(${t.id})"></div>
+          <div class="todo-content">
+            <div class="todo-title">${escapeHtml(t.title)}</div>
+            <div class="todo-time">${formatDate(t.time)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Completed
+    const completedEl = document.getElementById('completedList');
+    const completedSection = document.getElementById('completedSection');
+    if (completed.length === 0) {
+      completedSection.classList.add('hidden');
+    } else {
+      completedSection.classList.remove('hidden');
+      completedEl.innerHTML = completed.map(t => `
+        <div class="done-item" onclick="openDetail(${t.id})">
+          <div class="done-check">✓</div>
+          <div class="todo-content">
+            <div class="todo-title">${escapeHtml(t.title)}</div>
+            <div class="todo-time">${formatDate(t.time)}</div>
+          </div>
+          <button class="delete-btn" onclick="event.stopPropagation(); deleteTodo(${t.id})">×</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ── Actions ──
+  function toggleDone(id) {
+    const t = todos.find(x => x.id === id);
+    if (t) { t.done = !t.done; saveTodos(); render(); }
+  }
+
+  function deleteTodo(id) {
+    todos = todos.filter(x => x.id !== id);
+    saveTodos();
+    render();
+  }
+
+  function addTodo() {
+    const title = document.getElementById('inputTitle').value.trim();
+    if (!title) return;
+    const desc = document.getElementById('inputDesc').value.trim();
+    const time = document.getElementById('inputDate').value || todayStr();
+    todos.push({ id: nextId++, title, desc, time, done: false });
+    saveTodos();
+    render();
+    closeAdd();
+  }
+
+  // ── Modals ──
+  function openOverlay(id) {
+    const el = document.getElementById(id);
+    el.style.display = 'flex';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => el.classList.add('active'));
+    });
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeOverlay(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('active');
+    setTimeout(() => {
+      el.style.display = 'none';
+      document.body.style.overflow = '';
+    }, 300);
+  }
+
+  function openDetail(id) {
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('detailTitle').textContent = t.title;
+    document.getElementById('detailTime').textContent = formatDate(t.time);
+    document.getElementById('detailBadge').innerHTML = t.done ? '<span class="done-badge">已完成</span>' : '';
+    document.getElementById('detailDesc').textContent = t.desc || '暂无详细描述';
+    openOverlay('detailOverlay');
+  }
+
+  function closeDetail() { closeOverlay('detailOverlay'); }
+
+  function openAddModal() {
+    document.getElementById('inputDate').value = todayStr();
+    document.getElementById('inputTitle').value = '';
+    document.getElementById('inputDesc').value = '';
+    updateSubmitBtn();
+    openOverlay('addOverlay');
+    setTimeout(() => document.getElementById('inputTitle').focus(), 350);
+  }
+
+  function closeAdd() { closeOverlay('addOverlay'); }
+
+  function updateSubmitBtn() {
+    document.getElementById('submitBtn').disabled = !document.getElementById('inputTitle').value.trim();
+  }
+
+  // ── Init ──
+  // Hide overlays initially
+  document.getElementById('detailOverlay').style.display = 'none';
+  document.getElementById('addOverlay').style.display = 'none';
+
+  render();
+</script>
+</body>
+</html>
